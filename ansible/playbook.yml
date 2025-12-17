@@ -1,0 +1,5 @@
+- name: Debian 13 base image
+  hosts: all
+  become: true
+  roles:
+    - base

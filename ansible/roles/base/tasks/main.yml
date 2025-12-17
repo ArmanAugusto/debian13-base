@@ -1,0 +1,44 @@
+- name: Install baseline packages
+  apt:
+    name:
+      - vim
+      - htop
+      - jq
+      - rsync
+      - python3
+      - python3-apt
+      - chrony
+    update_cache: true
+    state: present
+
+- name: Ensure SSH is enabled
+  systemd:
+    name: ssh
+    enabled: true
+    state: started
+
+- name: Ensure qemu-guest-agent is enabled
+  systemd:
+    name: qemu-guest-agent
+    enabled: true
+    state: started
+
+- name: Basic sysctl hardening (safe defaults)
+  copy:
+    dest: /etc/sysctl.d/99-base.conf
+    mode: "0644"
+    content: |
+      net.ipv4.ip_forward = 0
+      net.ipv4.conf.all.accept_redirects = 0
+      net.ipv4.conf.default.accept_redirects = 0
+      net.ipv4.conf.all.send_redirects = 0
+      net.ipv4.conf.default.send_redirects = 0
+
+- name: Apply sysctl
+  command: sysctl --system
+  changed_when: false
+
+- name: Cleanup apt caches
+  apt:
+    autoclean: true
+    autoremove: true
